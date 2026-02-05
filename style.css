@@ -1,0 +1,18 @@
+*{box-sizing:border-box;font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Noto Sans, "Microsoft JhengHei", sans-serif}
+body{background:linear-gradient(135deg,#f6f8ff,#e8f0ff);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.container{width:min(760px,94%);background:#fff;border-radius:12px;padding:24px;box-shadow:0 8px 30px rgba(30,50,80,0.08);text-align:center}
+h1{margin:0 0 18px}
+.start-screen p{margin:12px 0 18px}
+button{cursor:pointer;padding:10px 16px;border-radius:8px;border:0;background:#4f46e5;color:#fff;font-weight:600}
+button:disabled{opacity:.6;cursor:not-allowed}
+.score-board{position:absolute;top:18px;right:18px;background:#111827;color:#fff;padding:6px 10px;border-radius:8px;font-weight:700}
+.question-box{margin:20px 0}
+.question-box h2{font-size:1.2rem;margin:0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.option{background:#f3f4f6;color:#111827;padding:12px;border-radius:8px;border:1px solid #e5e7eb;font-weight:600}
+.option.correct{background:#16a34a;color:#fff;border-color:#16a34a}
+.option.wrong{background:#ef4444;color:#fff;border-color:#ef4444}
+.next-btn{margin-top:8px;background:#06b6d4}
+.result{padding:18px}
+.hidden{display:none}
+@media(max-width:480px){.options{grid-template-columns:1fr}}

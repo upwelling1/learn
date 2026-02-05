@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>題海Go</title>
+	<link rel="stylesheet" href="style.css" />
+  <script>
+    // App configuration: API endpoints placed in head for easy editing
+    window.APP_CONFIG = {
+      OPEN_TDB: 'https://opentdb.com/api.php?amount=10&type=multiple&encode=url3986'
+    };
+  </script>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>題海Go</title>
+  <link rel="stylesheet" href="style2.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>題海Go！</h1>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="start-screen">
+      <p>準備好了嗎？挑戰你的知識吧！</p>
+
+      
+
+      <div style="margin-top:8px; display:flex; gap:12px; align-items:center;">
+        <label for="source-select">資料來源 (Source): </label>
+        <select id="source-select">
+          <option value="opentdb" selected>OpenTDB</option>
+          <option value="datagov">data.gov.tw</option>
+        </select>
+
+        <label for="language-select">語言 / Language: </label>
+        <select id="language-select">
+          <option value="zh" selected>繁體中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div id="category-wrapper" style="margin-top:8px">
+        <label for="category-select">類別 (Category): </label>
+        <select id="category-select">
+          <!-- OpenTDB 預設選項 -->
+          <option value="any" selected>任意 / Any</option>
+          <option value="9">一般知識 / General Knowledge (9)</option>
+          <option value="11">娛樂：電影 / Entertainment: Film (11)</option>
+          <option value="18">科學：電腦 / Science: Computers (18)</option>
+          <option value="21">運動 / Sports (21)</option>
+          <option value="22">地理 / Geography (22)</option>
+          <option value="23">歷史 / History (23)</option>
+        </select>
+        <div id="category-hint" style="font-size:0.9em; color:#666; margin-top:6px">若選擇 data.gov.tw，類別會以關鍵字搜尋（例如：population, transport, health）。</div>
+      </div>
+
+      <div id="preset-wrapper" style="margin-top:8px; display:none;">
+        <label for="preset-select">預設資料集 (Preset dataset): </label>
+        <select id="preset-select">
+          <option value="none" selected>無 / None</option>
+          <option value="county_population">縣市人口 (County population)</option>
+        </select>
+        <input id="preset-resource" type="text" placeholder="貼上資源 URL 或 package_id (選填)" style="margin-left:8px; width:48%;" />
+        <button id="preset-load-btn" style="margin-left:8px">設定固定資料集</button>
+        <button id="preset-recommend-btn" style="margin-left:6px">使用推薦資料集</button>
+        <div id="preset-hint" style="font-size:0.9em; color:#666; margin-top:6px">選擇預設資料集會使用專門題型（例如：縣市人口題型）。可貼上資源 URL 或 package_id 以綁定固定來源。</div>
+      </div>
+
+      <div id="upload-settings" style="margin-top:10px; border:1px dashed #ddd; padding:8px;">
+        <strong>上傳設定（上傳到你的伺服器）</strong>
+        <div style="margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input id="upload-url" type="text" placeholder="上傳 URL（例如 https://example.com/upload）" style="width:48%;" />
+          <input id="upload-field" type="text" placeholder="檔案欄位名稱（預設 file）" style="width:20%;" value="file" />
+          <label style="margin-left:8px; font-size:0.9em;"><input id="auto-upload" type="checkbox" /> 匯出後自動上傳</label>
+        </div>
+        <div style="margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input id="auth-header-name" type="text" placeholder="Auth header 名稱（例如 Authorization，可選）" style="width:28%;" />
+          <input id="auth-header-value" type="text" placeholder="Auth header 值（例如 Bearer TOKEN，可選）" style="width:48%;" />
+          <button id="upload-test-btn" style="margin-left:6px">測試上傳</button>
+        </div>
+        <div id="upload-status" style="margin-top:6px; font-size:0.9em; color:#333"></div>
+      </div>
+
+      <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+        <label for="difficulty-select">難度 (Difficulty): </label>
+        <select id="difficulty-select">
+          <option value="any" selected>任意 / Any</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+
+        <label for="amount-select" style="margin-left:8px">題數 (Amount): </label>
+        <select id="amount-select">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+        </select>
+      </div>
+
+      
+
+      <div style="margin-top:12px">
+        <button id="start-btn">開始遊戲</button>
+      </div>
+      <div style="margin-top:6px; font-size:0.95em; color:#333">題型：**單選題**（Single-choice）。語言：繁體中文 / English。</div>
+
+    </div>
+
+    <!-- Main Game -->
+    <div id="game" class="hidden">
+      <div class="score-board">分數：<span id="score">0</span></div>
+
+      <div class="question-box">
+        <h2 id="question">題目會顯示在這裡</h2>
+      </div>
+
+      <div class="options">
+        <button class="option" id="option0"></button>
+        <button class="option" id="option1"></button>
+        <button class="option" id="option2"></button>
+        <button class="option" id="option3"></button>
+      </div>
+
+      <button id="next-btn" class="next-btn" disabled>下一題</button>
+    </div>
+
+    <!-- 結束畫面 -->
+    <div id="result" class="result hidden">
+      <h2>遊戲結束！</h2>
+      <p>你的總分是 <span id="final-score">0</span> 分</p>
+      <div style="margin-top:8px">
+        <button id="export-json">匯出 JSON</button>
+        <button id="export-csv" style="margin-left:8px">匯出 CSV</button>
+        <button id="upload-json" style="margin-left:12px">上傳 JSON</button>
+        <button id="upload-csv" style="margin-left:8px">上傳 CSV</button>
+      </div>
+      <div id="dataset-info" style="margin-top:6px; font-size:0.9em; color:#333;"></div>
+      <div id="upload-status-result" style="margin-top:6px; color:#333; font-size:0.95em"></div>
+      <button id="restart-btn" style="margin-top:8px">再玩一次</button>
+      <div class="sources" style="margin-top:12px; font-size:0.9em; color:#444;">
+        <h3 style="margin:8px 0 4px 0;">來源與授權</h3>
+        <ul>
+          <li>OpenTDB — 社群貢獻題庫。授權：<a href="https://opentdb.com/api_config.php" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>（允許商用，需署名並以相同授權釋出衍生作品）。</li>
+          <li>政府資料開放平台（data.gov.tw）— 多數資料可商業利用，實際授權視各資料集說明，請於使用前確認該 dataset 的授權條款。</li>
+          <li>本地題庫（localQuestions）— 由本專案提供，授權標示為 CC0（公有領域，允許商用）。</li>
+        </ul>
+        <p style="margin-top:6px;">若要加入其他可商用題庫（例如 CC0/公有領域或明確允許商用的套件），請提供來源或授權頁面，我會協助整合與新增來源標示。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
